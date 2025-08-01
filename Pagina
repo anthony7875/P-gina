@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FINESSE GARÇONS | Protocolo de Liderança</title>
+    
+    <!-- Fontes Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Ícones Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Biblioteca para gerar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --accent-gold: #c5a47e;      /* Bronze/Dourado queimado */
+            --bg-dark: #1a1a1a;         /* Fundo principal escuro */
+            --card-bg: #252525;         /* Fundo dos cards, um pouco mais claro */
+            --text-light: #f5f5f5;      /* Texto principal claro */
+            --text-muted: #a0a0a0;      /* Texto secundário */
+            --border-color: rgba(197, 164, 126, 0.2); /* Borda com cor de acento */
+            --success-color: #3a8e6e;   /* Verde sofisticado */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden; /* Previne rolagem horizontal */
+        }
+
+        main {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Animações de Rolagem */
+        [data-animate] {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        [data-animate].visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 8vw, 4.5rem);
+            font-weight: 700;
+            background: linear-gradient(120deg, var(--accent-gold), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        header p {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Seções */
+        .content-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 4rem;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            color: var(--text-light);
+        }
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0.5rem auto 0;
+        }
+
+        /* Cards de Conteúdo */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        .info-card {
+            background-color: var(--bg-dark);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .info-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .info-card p {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Checklist */
+        .checklist-group { margin-bottom: 2rem; }
+        .checklist-group:last-child { margin-bottom: 0; }
+        .checklist-group h4 {
+            font-weight: 500;
+            color: var(--accent-gold);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        ul li { list-style: none; margin-bottom: 0.8rem; }
+        ul li label {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        ul li label:hover { background-color: rgba(255,255,255,0.05); }
+        ul li input[type="checkbox"] { display: none; }
+        ul li .checkbox-custom {
+            width: 22px; height: 22px;
+            border: 2px solid var(--text-muted);
+            border-radius: 5px;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        ul li .checkbox-custom i {
+            color: var(--card-bg);
+            font-size: 12px;
+            transform: scale(0);
+            transition: transform 0.2s;
+        }
+        ul li input:checked + .checkbox-custom {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+        ul li input:checked + .checkbox-custom i { transform: scale(1); }
+        ul li .task-text { transition: color 0.3s; }
+        ul li input:checked ~ .task-text {
+            color: var(--text-muted);
+            text-decoration: line-through;
+        }
+
+        /* Formulário e Botões */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .form-group { margin-bottom: 1rem; text-align: left; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 0.5rem; }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--text-muted);
+            border-radius: 8px;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+        .btn {
+            background-color: var(--accent-gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .btn:hover { background-color: #fff; box-shadow: 0 5px 20px rgba(197, 164, 126, 0.3); }
+        .btn-whatsapp { background-color: #25D366; color: #fff; }
+        #share-container { display: none; margin-top: 1.5rem; }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<main>
+    <header data-animate>
+        <h1>FINESSE GARÇONS</h1>
+        <p>O Protocolo de Liderança para transformar serviço em arte e eventos em experiências inesquecíveis.</p>
+    </header>
+
+    <section class="content-section" id="teoria" data-animate>
+        <div class="section-header">
+            <h2>A Mente do Líder</h2>
+            <p>Antes de qualquer ação, alinhe sua mentalidade e prepare sua equipe para a excelência.</p>
+        </div>
+        <div class="grid-container">
+            <div class="info-card">
+                <h3><i class="fas fa-bullhorn"></i>O Discurso para a Equipe</h3>
+                <p>"Equipe, hoje somos mais que garçons; somos os guardiões da experiência. Nossa excelência não está em sermos vistos, mas em fazer tudo fluir com uma perfeição invisível. Antecipem, comuniquem-se com o olhar e movam-se com propósito. Vamos criar magia."</p>
+            </div>
+            <div class="info-card">
+                <h3><i class="fas fa-shield-halved"></i>A Rede de Apoio</h3>
+                <p>"Qualquer desafio que surgir, a solução está DENTRO desta equipe. Não há problemas, apenas situações a resolver. Comunicamo-nos discretamente entre nós. Para o convidado, transmitimos calma e controle absoluto. Nossa união é a nossa força."</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section" id="checklist" data-animate>
+        <div class="section-header">
+            <h2>Checklist de Execução</h2>
+            <p>Marque cada tarefa para garantir que nada seja esquecido. A perfeição é a soma de detalhes bem executados.</p>
+        </div>
+        <div class="checklist-group">
+            <h4><i class="fas fa-star"></i>Preparação Essencial (Não negociável)</h4>
+            <ul>
+                <li><label><input type="checkbox" id="task1"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Distribuição estratégica das praças para a equipe.</span></label></li>
+                <li><label><input type="checkbox" id="task2"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Supervisão do polimento de todas as taças e talheres.</span></label></li>
+                <li><label><input type="checkbox" id="task3"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Verificação do alinhamento milimétrico de mesas e cadeiras.</span></label></li>
+                <li><label><input type="checkbox" id="task4"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Confirmação do "mise en place" completo em todas as estações.</span></label></li>
+                <li><label><input type="checkbox" id="task5"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Briefing completo com a equipe (menu, vinhos, regras).</span></label></li>
+            </ul>
+        </div>
+        <div class="checklist-group">
+            <h4><i class="fas fa-gem"></i>Detalhes de Finesse (O que nos diferencia)</h4>
+            <ul>
+                <li><label><input type="checkbox" id="task6"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Organização impecável dos carrinhos de apoio e aparadores.</span></label></li>
+                <li><label><input type="checkbox" id="task7"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Inspeção final de iluminação, temperatura e som ambiente.</span></label></li>
+                <li><label><input type="checkbox" id="task8"><span class="checkbox-custom"><i class="fas fa-check"></i></span><span class="task-text">Alinhamento dos canais de comunicação discretos (rádios/pontos).</span></label></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="content-section" id="relatorio" data-animate>
+        <div class="section-header">
+            <h2>Relatório Final</h2>
+            <p>Preencha os dados abaixo para gerar um relatório profissional do checklist e enviá-lo ao seu gestor.</p>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="eventName">Nome do Evento</label>
+                <input type="text" id="eventName" placeholder="Ex: Casamento Silva & Costa">
+            </div>
+            <div class="form-group">
+                <label for="eventDate">Data do Evento</label>
+                <input type="date" id="eventDate">
+            </div>
+            <div class="form-group">
+                <label for="leaderName">Seu Nome (Líder)</label>
+                <input type="text" id="leaderName" placeholder="Nome completo">
+            </div>
+            <div class="form-group">
+                <label for="managerPhone">Telefone do Gestor (com DDD)</label>
+                <input type="tel" id="managerPhone" placeholder="Ex: 11999998888">
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <button id="generate-pdf" class="btn">
+                <i class="fas fa-file-pdf"></i>
+                Gerar Relatório PDF
+            </button>
+            <div id="share-container">
+                <button id="share-whatsapp" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i>
+                    Compartilhar com Gestor
+                </button>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Lógica de Animação na Rolagem ---
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target); // Anima apenas uma vez
+            }
+        });
+    }, { threshold: 0.1 }); // Aciona quando 10% do elemento está visível
+
+    document.querySelectorAll('[data-animate]').forEach(el => {
+        observer.observe(el);
+    });
+
+    // --- Lógica de Geração de PDF ---
+    document.getElementById('generate-pdf').addEventListener('click', () => {
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const eventName = document.getElementById('eventName').value || 'Não informado';
+            let eventDate = document.getElementById('eventDate').value;
+            eventDate = eventDate ? new Date(eventDate + 'T00:00:00').toLocaleDateString('pt-BR') : 'Não informada';
+            const leaderName = document.getElementById('leaderName').value || 'Não informado';
+            const generationTime = new Date().toLocaleString('pt-BR');
+
+            let yPos = 20;
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(18);
+            doc.text('Relatório de Checklist - FINESSE GARÇONS', 105, yPos, { align: 'center' });
+            yPos += 15;
+
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Evento: ${eventName}`, 15, yPos);
+            doc.text(`Data: ${eventDate}`, 105, yPos);
+            yPos += 7;
+            doc.text(`Líder Responsável: ${leaderName}`, 15, yPos);
+            yPos += 7;
+            doc.text(`Gerado em: ${generationTime}`, 15, yPos);
+            yPos += 12;
+            doc.setLineWidth(0.5);
+            doc.line(15, yPos, 195, yPos);
+            yPos += 10;
+
+            function addSectionToPdf(title, taskIds) {
+                if (yPos > 260) { doc.addPage(); yPos = 20; }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(14);
+                doc.text(title, 15, yPos);
+                yPos += 8;
+                
+                taskIds.forEach(taskId => {
+                    const item = document.getElementById(taskId);
+                    if (!item) return;
+                    const text = item.closest('label').querySelector('.task-text').textContent;
+                    const status = item.checked ? 'Concluído' : 'Pendente';
+                    const statusColor = item.checked ? '#3a8e6e' : '#d9534f';
+                    
+                    if (yPos > 270) { doc.addPage(); yPos = 20; }
+                    
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(statusColor);
+                    doc.text(`• ${status}:`, 20, yPos);
+                    
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor('#2b2b2b');
+                    const splitText = doc.splitTextToSize(text, 130);
+                    doc.text(splitText, 50, yPos);
+                    
+                    yPos += (splitText.length * 5) + 4;
+                });
+                yPos += 5;
+            }
+
+            addSectionToPdf('Preparação Essencial', ['task1', 'task2', 'task3', 'task4', 'task5']);
+            addSectionToPdf('Detalhes de Finesse', ['task6', 'task7', 'task8']);
+
+            doc.save(`Relatorio_Finesse_${eventName.replace(/\s/g, '_')}.pdf`);
+            document.getElementById('share-container').style.display = 'block';
+
+        } catch (error) {
+            console.error("Erro ao gerar PDF:", error);
+            alert("Ocorreu um erro ao gerar o PDF. Verifique o console para mais detalhes.");
+        }
+    });
+
+    // --- Lógica de Compartilhamento no WhatsApp ---
+    document.getElementById('share-whatsapp').addEventListener('click', () => {
+        const managerPhone = document.getElementById('managerPhone').value.replace(/\D/g, '');
+        if (!managerPhone || managerPhone.length < 10) {
+            alert('Por favor, insira um número de telefone válido para o gestor (com DDD).');
+            return;
+        }
+        
+        const eventName = document.getElementById('eventName').value || 'o evento';
+        const leaderName = document.getElementById('leaderName').value || 'o líder responsável';
+        
+        const message = `Olá! Segue o relatório de checklist do evento "${eventName}", concluído por ${leaderName}. O arquivo PDF foi gerado e está pronto para ser anexado.`;
+        const encodedMessage = encodeURIComponent(message);
+        
+        const whatsappUrl = `https://api.whatsapp.com/send?phone=55${managerPhone}&text=${encodedMessage}`;
+        
+        window.open(whatsappUrl, '_blank');
+    });
+});
+</script>
+
+</body>
+</html>
